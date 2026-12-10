@@ -23,10 +23,12 @@ function guildMembers(text) {
   for (let i = 0; i < a.length - 7; i++) {
     if (!/^\d+$/.test(a[i]) || !/^S\d+$/.test(a[i+1]) || !/^\d+$/.test(a[i+2])) continue;
     const nick = a[i+3];
-    const profession = a[i+4] || '';
+    // The guild master has an extra standalone "마스터" line.
+    const hasMasterMarker = a[i+4] === '마스터';
+    const profession = a[i+(hasMasterMarker ? 5 : 4)] || '';
     if (!/ · 스카니아\d+/.test(profession)) continue;
     let lev = -1;
-    for (let j = i+5; j <= i+9 && j < a.length; j++) {
+    for (let j = i+(hasMasterMarker ? 6 : 5); j <= i+10 && j < a.length; j++) {
       if (/^Lv\s*\d+$/.test(a[j])) { lev = j; break; }
     }
     if (lev < 0 || !/[경조해억만]/.test(a[lev+1] || '') || seen.has(nick)) continue;
